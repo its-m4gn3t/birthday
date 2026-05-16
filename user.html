@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nepal Safety AI - Citizen App</title>
+
+<style>
+:root{
+  --bg:#05070d;
+  --card:#0e1628;
+  --primary:#00f0ff;
+  --danger:#ff3b3b;
+  --text:#e6f7ff;
+  --muted:#9bb3c7;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* Header */
+header{
+  position:sticky;
+  top:0;
+  background:rgba(0,0,0,0.8);
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid rgba(0,240,255,0.2);
+}
+
+header h2{
+  color:var(--primary);
+}
+
+/* Layout */
+.container{
+  padding:15px;
+  max-width:900px;
+  margin:auto;
+}
+
+.card{
+  background:var(--card);
+  padding:15px;
+  border-radius:12px;
+  margin-top:15px;
+  border:1px solid rgba(0,240,255,0.15);
+}
+
+/* Buttons */
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.primary{
+  background:var(--primary);
+  color:black;
+}
+
+.danger{
+  background:var(--danger);
+  color:white;
+}
+
+/* Input */
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  background:black;
+  border:1px solid var(--primary);
+  color:var(--primary);
+  border-radius:8px;
+}
+
+/* Feed */
+.feed{
+  margin-top:10px;
+  font-size:14px;
+  color:var(--muted);
+  max-height:120px;
+  overflow:auto;
+}
+
+/* Tabs */
+.tabs{
+  display:flex;
+  justify-content:space-around;
+  margin-top:10px;
+}
+
+.tab{
+  padding:10px;
+  cursor:pointer;
+  color:var(--muted);
+}
+
+.active{
+  color:var(--primary);
+  border-bottom:2px solid var(--primary);
+}
+
+.hidden{
+  display:none;
+}
+
+.small{
+  font-size:13px;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🚨 Safety AI</h2>
+<div class="small">Citizen App</div>
+</header>
+
+<div class="container">
+
+<!-- TABS -->
+<div class="tabs">
+<div class="tab active" onclick="showTab('chat')">Chat</div>
+<div class="tab" onclick="showTab('report')">Report</div>
+<div class="tab" onclick="showTab('emergency')">Emergency</div>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="card">
+<h3>💬 AI Chat Reporter</h3>
+
+<input id="chatInput" placeholder="Describe incident...">
+
+<button class="primary" onclick="chatAI()">Send to AI</button>
+
+<div id="chatOutput" class="card">
+Waiting for input...
+</div>
+</div>
+
+<!-- REPORT -->
+<div id="report" class="card hidden">
+<h3>🧾 Manual Report</h3>
+
+<input id="type" placeholder="Crime type (optional)">
+<textarea id="desc" placeholder="Describe incident"></textarea>
+
+<button class="primary" onclick="submitReport()">Submit Report</button>
+
+<div id="reportOut"></div>
+</div>
+
+<!-- EMERGENCY -->
+<div id="emergency" class="card hidden">
+<h3>🚨 Emergency Mode</h3>
+
+<p class="small">Instant alert with GPS location</p>
+
+<button class="danger" onclick="triggerEmergency()">ACTIVATE PANIC</button>
+
+<div id="emergencyOut"></div>
+</div>
+
+<!-- FEED -->
+<div class="card">
+<h3>📡 Recent Activity</h3>
+<div id="feed" class="feed">No incidents yet</div>
+</div>
+
+</div>
+
+<script>
+
+// Tabs
+function showTab(tab){
+document.querySelectorAll('.card').forEach(c=>{
+if(!c.id || c.id===tab) c.classList.remove('hidden');
+else if(c.id && c.id!==tab && c.id!=="feed") c.classList.add('hidden');
+});
+
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+event.target.classList.add('active');
+}
+
+// AI CHAT
+function chatAI(){
+let text=document.getElementById("chatInput").value.toLowerCase();
+let out="";
+
+if(text.includes("steal")||text.includes("theft")){
+out="🚨 Theft detected | Severity: Medium | Report generated";
+addFeed(text);
+}
+else if(text.includes("otp")||text.includes("scam")){
+out="⚠️ Scam detected (92%) | DO NOT SHARE OTP";
+addFeed(text);
+}
+else if(text.includes("fight")||text.includes("attack")){
+out="🚨 Violence detected | High priority alert";
+addFeed(text);
+}
+else{
+out="ℹ️ Incident recorded for review";
+addFeed(text);
+}
+
+document.getElementById("chatOutput").innerHTML=out;
+}
+
+// MANUAL REPORT
+function submitReport(){
+let type=document.getElementById("type").value;
+let desc=document.getElementById("desc").value;
+
+document.getElementById("reportOut").innerHTML=
+"✅ Report submitted<br>Type: "+type+"<br>Status: Sent to AI";
+
+addFeed(desc);
+}
+
+// EMERGENCY
+function triggerEmergency(){
+let location="Kathmandu (demo GPS)";
+
+document.getElementById("emergencyOut").innerHTML=
+"🚨 ALERT SENT!<br>Location: "+location+"<br>Status: Police notified";
+
+addFeed("EMERGENCY TRIGGERED");
+}
+
+// FEED
+function addFeed(text){
+let feed=document.getElementById("feed");
+let div=document.createElement("div");
+div.innerText="📌 "+text;
+feed.prepend(div);
+}
+
+</script>
+
+</body>
+</html>
